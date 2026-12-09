@@ -3,120 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#0d1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Orçamentos Lanternagem</title>
 <style>
 :root{
-  --bg:#f3f5f8; --card:#ffffff; --text:#1b2430; --muted:#5f6b7a; --line:#dde3ea;
-  --primary:#1f3a5f; --primary-text:#fff; --accent:#25a35a; --danger:#c0392b; --field:#fff;
+  --bg:#0d1014; --bg2:#12161c; --card:#171c23; --card2:#1d232c; --text:#eef1f5; --muted:#8b96a5; --line:#262e39;
+  --primary:#ff7a1a; --primary-2:#ff9a3d; --primary-text:#1a0f05; --accent:#22c55e; --accent-2:#16a34a; --danger:#ff5d5d; --field:#10141a;
+  --shadow:0 8px 24px rgba(0,0,0,.35); --r:16px;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#11161d; --card:#1a222c; --text:#e8edf3; --muted:#9aa7b6; --line:#2b3644;
-    --primary:#4f86c6; --primary-text:#fff; --accent:#2fbf6c; --danger:#e5604f; --field:#121a23;
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#eef1f5; --bg2:#e6eaf0; --card:#ffffff; --card2:#f6f8fb; --text:#11161d; --muted:#5d6878; --line:#dfe4eb;
+    --primary:#f26b0f; --primary-2:#ff8a2b; --primary-text:#fff; --field:#f7f9fb; --danger:#d93636; --shadow:0 6px 18px rgba(16,24,40,.08);
   }
 }
-:root[data-theme="dark"]{
-  --bg:#11161d; --card:#1a222c; --text:#e8edf3; --muted:#9aa7b6; --line:#2b3644;
-  --primary:#4f86c6; --primary-text:#fff; --accent:#2fbf6c; --danger:#e5604f; --field:#121a23;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:5;background:var(--primary);color:var(--primary-text);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-header h1{font-size:18px;margin:0}
-nav{display:flex;gap:4px}
-nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:8px;padding:6px 10px;font-size:14px}
-nav button.on{background:rgba(255,255,255,.2)}
-main{max-width:640px;margin:0 auto;padding:12px 16px 120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.card h2{font-size:15px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
-input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px}
-textarea{min-height:70px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);border-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+
+/* Topo */
+header{position:sticky;top:0;z-index:6;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background:linear-gradient(180deg,#14181e 0%,#0d1014 100%);color:#fff;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,var(--primary),#ff4d00);box-shadow:0 6px 18px rgba(255,122,26,.35);color:#fff}
+.logo svg.i{width:24px;height:24px}
+.brand{flex:1;min-width:0}
+header h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:12px;color:#9aa6b5;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.chip-num{font:700 12px/1 ui-monospace,Menlo,monospace;background:rgba(255,122,26,.14);color:var(--primary-2);border:1px solid rgba(255,122,26,.35);padding:7px 9px;border-radius:999px;white-space:nowrap}
+
+main{max-width:640px;margin:0 auto;padding:14px 14px 210px}
+section > h3.page{font-size:22px;margin:6px 4px 12px;font-weight:800;letter-spacing:-.02em}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 6px;color:var(--text);font-weight:750;letter-spacing:-.01em}
+.card h2 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,122,26,.12);color:var(--primary)}
+.card h2 .ic svg.i{width:18px;height:18px}
+.card h2 .step-n{margin-left:auto;font:700 11px/1 system-ui;color:var(--muted);background:var(--card2);border:1px solid var(--line);padding:5px 8px;border-radius:999px}
+
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(255,122,26,.18)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg label{margin:0;flex:1;min-width:90px}
+
+/* Placa estilo Mercosul */
+.plate{position:relative;border-radius:12px;overflow:hidden;border:1.5px solid #c9d1dc;background:#fff}
+.plate::before{content:"BRASIL";display:block;background:#0b3d91;color:#fff;font:700 9px/1 system-ui;letter-spacing:.2em;text-align:center;padding:4px 0}
+.plate input{border:0;border-radius:0;background:#fff;color:#111;min-height:42px;text-align:center;font:800 20px/1 ui-monospace,"DIN Alternate",Menlo,monospace;letter-spacing:.12em;padding:6px}
+.plate input:focus{box-shadow:none}
+.plate:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(255,122,26,.18)}
+.plate:has(.invalid){border-color:var(--danger)}
+
+/* Segmentado */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:5px;margin-top:10px}
+.seg label{margin:0}
 .seg input{display:none}
-.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:14px}
-.seg input:checked+span{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
-.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.seg span{display:block;text-align:center;padding:11px 4px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:700;line-height:1.2;transition:all .15s}
+.seg input:checked+span{background:var(--primary);color:var(--primary-text);box-shadow:0 4px 12px rgba(255,122,26,.3)}
+
+/* Itens */
+.item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .item .top{display:flex;gap:8px;align-items:flex-start}
 .item .top input{flex:1}
-.item .nums{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px;align-items:end}
-.item .sub{font-weight:600;text-align:right;padding:10px 0}
-.icon{background:none;border:1px solid var(--line);color:var(--danger);border-radius:8px;width:42px;height:42px;font-size:18px;flex:none}
-.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:600 16px system-ui,sans-serif;cursor:pointer}
-.btn.pri{background:var(--primary);color:var(--primary-text)}
-.btn.wa{background:var(--accent);color:#fff}
-.btn.ghost{background:transparent;color:var(--primary);border:1px dashed var(--primary)}
-.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
-.btn+.btn{margin-top:8px}
-.totals div{display:flex;justify-content:space-between;padding:4px 0}
-.totals .big{font-size:20px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:5}
-.bar .btn+.btn{margin-top:0}
-.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.item .nums{display:grid;grid-template-columns:64px 1fr auto;gap:8px;margin-top:4px;align-items:end}
+.item .nums label{margin-top:8px}
+.item .sub{font-weight:800;text-align:right;padding:14px 2px;min-width:96px;color:var(--primary-2)}
+.icon{background:var(--field);border:1.5px solid var(--line);color:var(--danger);border-radius:12px;width:50px;height:50px;font-size:18px;flex:none;cursor:pointer}
+
+/* Botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px 14px;font:700 16px/1.1 Inter,system-ui,sans-serif;cursor:pointer;transition:transform .08s,filter .15s;min-height:52px}
+.btn:active{transform:scale(.98);filter:brightness(.95)}
+.btn.pri{background:linear-gradient(135deg,var(--primary),#ff5a00);color:#fff;box-shadow:0 6px 18px rgba(255,122,26,.3)}
+.btn.wa{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.25)}
+.btn.ghost{background:rgba(255,122,26,.08);color:var(--primary);border:1.5px dashed rgba(255,122,26,.5)}
+.btn.sec{background:var(--card);color:var(--text);border:1.5px solid var(--line)}
+.btn+.btn{margin-top:10px}
+.btn.danger-l{color:var(--danger)}
+
+/* Telefones */
 .tel{display:flex;gap:8px;align-items:center}
 .tel input{flex:1;min-width:0}
-.tel .btn{width:auto;flex:none;padding:12px 14px;font-size:15px;margin-top:0}
-.err{color:var(--danger);font-size:13px;margin-top:4px;display:none}
-.invalid{border-color:var(--danger)}
-.invalid~.err,.tel:has(.invalid)+.err{display:block}
-.hist{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.hist:last-child{border-bottom:0}
-.hist b{display:block}
+.tel .btn{width:auto;flex:none;padding:0 14px;min-height:50px;font-size:14px;margin-top:0;border-radius:12px}
+
+/* Totais */
+.totals div{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted);font-weight:600}
+.totals .big{font-size:26px;font-weight:850;color:var(--text);border-top:1px dashed var(--line);margin-top:8px;padding-top:12px;letter-spacing:-.02em}
+.totals .big span:last-child{color:var(--primary-2)}
+
+/* Barra de envio + abas */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:7;background:color-mix(in srgb,var(--bg2) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar{max-width:640px;margin:0 auto;padding:10px 14px 8px;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+.bar .btn+.btn{margin-top:0}
+.bar .btn{min-height:50px;font-size:15px;padding:0 10px}
+.bar .tot{padding:0 6px 0 2px;line-height:1.1}
+.bar .tot small{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bar .tot b{font-size:17px;font-weight:850;white-space:nowrap}
+nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding:4px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px/1 Inter,system-ui,sans-serif;padding:8px 0;border-radius:12px;cursor:pointer}
+nav button svg.i{width:22px;height:22px}
+nav button.on{color:var(--primary)}
+nav button.on svg.i{filter:drop-shadow(0 2px 6px rgba(255,122,26,.5))}
+
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.err{color:var(--danger);font-size:13px;font-weight:600;margin-top:6px;display:none}
+.invalid{border-color:var(--danger) !important}
+.invalid~.err,.tel:has(.invalid)+.err,.plate:has(.invalid)+.err{display:block}
+
+/* Histórico */
+.hist{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border:1px solid var(--line);background:var(--card2);border-radius:14px;margin-bottom:10px}
+.hist b{display:block;font-size:15px}
 .hist small{color:var(--muted)}
-.tag{font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
-.tag.ok{color:var(--accent);border-color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;z-index:10}
-.toast.show{opacity:.95}
-pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:6px 4px 0 0}
+.tag.ok{color:var(--accent);border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+.hist .btn{width:auto;min-height:42px;padding:0 14px}
+
+.toast{position:fixed;left:50%;bottom:180px;transform:translateX(-50%) translateY(8px);background:#fff;color:#111;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:all .2s;pointer-events:none;max-width:90%;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:#0b141a;color:#e9edef;border-radius:12px;padding:12px 14px;margin:10px 0 0;border:1px solid #1f2c33;position:relative}
 .hidden{display:none !important}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+
+/* Fotos */
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .fotos:empty{display:none}
-.thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
-.fotoBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.thumb button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+.fotoBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .fotoBtns .btn+.btn{margin-top:0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.modal .sheet{background:var(--card);color:var(--text);width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-.modal h3{margin:0 0 4px;font-size:18px}
-.modal p{margin:0 0 14px;color:var(--muted);font-size:14px}
+
+/* Janela de envio */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--card);color:var(--text);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.modal .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.modal h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.modal p{margin:0 0 16px;color:var(--muted);font-size:14px}
 .step{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
-.step.done .n{background:var(--accent);color:#fff}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.step.done .n{background:var(--accent);border-color:var(--accent);color:#fff}
 .step .btn{flex:1}
+@media (max-width:360px){ .bar{grid-template-columns:1fr 1fr} .bar .tot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline} }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="titulo">Orçamentos</h1>
-  <nav>
-    <button data-tab="novo" class="on">Novo</button>
-    <button data-tab="historico">Histórico</button>
-    <button data-tab="config" aria-label="Configurações">⚙︎</button>
-  </nav>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+  <div class="brand"><small>Sistema de orçamentos</small><h1 id="titulo">Orçamentos</h1></div>
+  <span class="chip-num" id="proxNum">Nº 0001</span>
 </header>
 
 <main>
 <!-- ============ NOVO ORÇAMENTO ============ -->
 <section id="tab-novo">
   <div class="card">
-    <h2>Cliente</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Cliente<span class="step-n">1/6</span></h2>
     <label for="nome">Nome *</label>
     <input id="nome" autocomplete="name" required>
     <label for="telefone">Telefone 1 (com DDD)</label>
-    <div class="tel"><input id="telefone" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="0" aria-label="Enviar no WhatsApp">WhatsApp</button></div>
+    <div class="tel"><input id="telefone" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="0" aria-label="Enviar no WhatsApp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8A9 9 0 1 1 8.4 20.3z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Enviar</button></div>
     <div class="err">Telefone com DDD, 10 ou 11 dígitos</div>
     <label for="telefone2">Telefone 2 (com DDD)</label>
-    <div class="tel"><input id="telefone2" inputmode="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="1" aria-label="Enviar no WhatsApp">WhatsApp</button></div>
+    <div class="tel"><input id="telefone2" inputmode="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="1" aria-label="Enviar no WhatsApp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8A9 9 0 1 1 8.4 20.3z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Enviar</button></div>
     <div class="err">Telefone com DDD, 10 ou 11 dígitos</div>
     <label for="telefone3">Telefone 3 (com DDD)</label>
-    <div class="tel"><input id="telefone3" inputmode="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="2" aria-label="Enviar no WhatsApp">WhatsApp</button></div>
+    <div class="tel"><input id="telefone3" inputmode="tel" placeholder="(11) 91234-5678"><button class="btn wa" type="button" data-wa="2" aria-label="Enviar no WhatsApp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8A9 9 0 1 1 8.4 20.3z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Enviar</button></div>
     <div class="err">Telefone com DDD, 10 ou 11 dígitos</div>
     <label for="cpf">CPF</label>
     <input id="cpf" inputmode="numeric" placeholder="000.000.000-00">
@@ -127,11 +183,11 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
   </div>
 
   <div class="card">
-    <h2>Veículo</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H7.3a2 2 0 0 0-1.6.8L3 10.5 1.6 11.2c-.4.2-.6.6-.6 1V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg></span>Veículo<span class="step-n">2/6</span></h2>
     <div class="row">
       <div>
         <label for="placa">Placa *</label>
-        <input id="placa" placeholder="ABC1D23" maxlength="8" style="text-transform:uppercase" required>
+        <div class="plate"><input id="placa" placeholder="ABC1D23" maxlength="8" autocapitalize="characters" required></div>
         <div class="err">Placa inválida</div>
       </div>
       <div>
@@ -150,7 +206,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
   </div>
 
   <div class="card">
-    <h2>Tipo de orçamento</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>Tipo de orçamento<span class="step-n">3/6</span></h2>
     <div class="seg">
       <label><input type="radio" name="tipo" value="Lanternagem" checked><span>Lanternagem</span></label>
       <label><input type="radio" name="tipo" value="Venda de peças"><span>Venda de peças</span></label>
@@ -159,17 +215,17 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
   </div>
 
   <div class="card">
-    <h2>Itens do orçamento</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Itens do orçamento<span class="step-n">4/6</span></h2>
     <div id="itens"></div>
-    <button class="btn ghost" id="addItem" type="button">+ Adicionar item</button>
+    <button class="btn ghost" id="addItem" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar item</button>
   </div>
 
   <div class="card">
-    <h2>Fotos do serviço</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>Fotos do serviço<span class="step-n">5/6</span></h2>
     <div class="fotos" id="fotos"></div>
     <div class="fotoBtns">
-      <button class="btn ghost" type="button" id="btnCamera">📷 Tirar foto</button>
-      <button class="btn ghost" type="button" id="btnGaleria">🖼 Da galeria</button>
+      <button class="btn ghost" type="button" id="btnCamera"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Tirar foto</button>
+      <button class="btn ghost" type="button" id="btnGaleria">Galeria</button>
     </div>
     <input type="file" id="inCamera" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="inGaleria" accept="image/*" multiple class="hidden">
@@ -177,7 +233,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
   </div>
 
   <div class="card">
-    <h2>Detalhes</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M8 13h8M8 17h5"/></svg></span>Detalhes<span class="step-n">6/6</span></h2>
     <label for="descricao">Descrição do serviço / avaria</label>
     <textarea id="descricao" placeholder="Ex.: Amassado na porta dianteira esquerda, retoque de pintura..."></textarea>
     <div class="row">
@@ -197,24 +253,24 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
   </div>
 
   <div class="card totals">
-    <h2>Total</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>Total</h2>
     <div><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
     <div><span>Desconto</span><span id="tDesc">R$ 0,00</span></div>
     <div class="big"><span>Total</span><span id="tTot">R$ 0,00</span></div>
   </div>
 
   <div class="card">
-    <h2>Prévia da mensagem</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Prévia da mensagem</h2>
     <pre class="preview" id="preview"></pre>
   </div>
 
-  <button class="btn sec" id="limpar" type="button">Limpar formulário</button>
+  <button class="btn sec danger-l" id="limpar" type="button">Novo orçamento (limpar)</button>
 </section>
 
 <!-- ============ HISTÓRICO ============ -->
 <section id="tab-historico" class="hidden">
   <div class="card">
-    <h2>Orçamentos salvos neste celular</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Orçamentos salvos neste celular</h2>
     <div id="lista"></div>
   </div>
   <button class="btn sec" id="exportar" type="button">Baixar tudo em planilha (CSV)</button>
@@ -224,7 +280,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
 <!-- ============ CONFIG ============ -->
 <section id="tab-config" class="hidden">
   <div class="card">
-    <h2>Sua oficina</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Sua oficina</h2>
     <label for="cfgNome">Nome da oficina</label>
     <input id="cfgNome" placeholder="Ex.: Funilaria do Leo">
     <label for="cfgTel">Telefone da oficina</label>
@@ -237,7 +293,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
     <textarea id="cfgRodape">Qualquer dúvida, estou à disposição!</textarea>
   </div>
   <div class="card">
-    <h2>Planilha (Google Sheets)</h2>
+    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>Planilha (Google Sheets)</h2>
     <label for="cfgUrl">Endereço de envio da planilha</label>
     <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <p class="hint">Cole aqui o link gerado na planilha (instruções no arquivo de configuração). Sem esse link, os orçamentos ficam salvos só neste celular e podem ser baixados em CSV no Histórico.</p>
@@ -247,9 +303,17 @@ pre.preview{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,monospace;back
 </section>
 </main>
 
-<div class="bar" id="bar">
-  <button class="btn wa" id="enviarWa" type="button">WhatsApp (tel. 1)</button>
-  <button class="btn pri" id="enviarEmail" type="button">Enviar e-mail</button>
+<div class="dock">
+  <div class="bar" id="bar">
+    <div class="tot"><small>Total</small><b id="barTot">R$ 0,00</b></div>
+    <button class="btn wa" id="enviarWa" type="button" aria-label="Enviar no WhatsApp para o telefone 1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8A9 9 0 1 1 8.4 20.3z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>WhatsApp</button>
+    <button class="btn pri" id="enviarEmail" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>E-mail</button>
+  </div>
+  <nav>
+    <button data-tab="novo" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
+    <button data-tab="historico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Histórico</button>
+    <button data-tab="config"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Ajustes</button>
+  </nav>
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="modal">
@@ -334,7 +398,7 @@ function getItens(){ return $$('#itens .item').map(el=>({desc:el.querySelector('
   .filter(i=>i.desc || i.val); }
 function recalc(){
   $$('#itens .item').forEach(el=>{ el.querySelector('.sub').textContent = brl(num(el.querySelector('.qtd').value)*num(el.querySelector('.val').value)); });
-  const t=totais(); $('#tSub').textContent=brl(t.sub); $('#tDesc').textContent='- '+brl(t.desc); $('#tTot').textContent=brl(t.total); updatePreview();
+  const t=totais(); $('#tSub').textContent=brl(t.sub); $('#tDesc').textContent='- '+brl(t.desc); $('#tTot').textContent=brl(t.total); $('#barTot').textContent=brl(t.total); updatePreview();
 }
 function totais(itens=getItens(), desc=num($('#desconto').value)){ const sub=itens.reduce((a,i)=>a+i.qtd*i.val,0); return {sub, desc, total:Math.max(0,sub-desc)}; }
 ['#desconto','#descricao','#prazo','#pagamento','#obs','#nome','#placa','#marca','#modelo'].forEach(s=>$(s).addEventListener('input',recalc));
@@ -411,7 +475,7 @@ function mensagem(o, numero, dataStr){
   const contato=[c.tel,c.end].filter(Boolean).join(' | '); if(contato) L.push(contato);
   return L.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
-function updatePreview(){ $('#preview').textContent = mensagem(coletar(), proximoNumero()); }
+function updatePreview(){ const u=store.get('ultimo',null); const n=(u&&u.sig===assinatura(coletar()))?u.numero:proximoNumero(); $('#proxNum').textContent='Nº '+n; $('#preview').textContent = mensagem(coletar(), n); }
 
 /* ---------- Numeração / histórico ---------- */
 function proximoNumero(){ const n=store.get('seq',0)+1; return String(n).padStart(4,'0'); }
@@ -559,7 +623,7 @@ if(rasc && (rasc.nome||rasc.itens.length)){ ['nome','telefone','telefone2','tele
   const t=$(`input[name=tipo][value="${rasc.tipo}"]`); if(t) t.checked=true; (rasc.itens.length?rasc.itens:[{}]).forEach(addItem); }
 else addItem();
 idb.get('rascunho').then(l=>{ if(l && l.length){ fotos=l.slice(); renderFotos(); updatePreview(); } });
-if(!store.get('cfg',null)) setTimeout(()=>toast('Dica: preencha o nome da oficina em ⚙︎'),600);
+if(!store.get('cfg',null)) setTimeout(()=>toast('Dica: preencha o nome da oficina em Ajustes'),600);
 })();
 </script>
 </body>
