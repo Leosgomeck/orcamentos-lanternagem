@@ -364,7 +364,13 @@ $('#testarUrl').addEventListener('click', async ()=>{
 });
 
 /* ---------- Máscaras ---------- */
-function maskTel(v){ const d=digits(v).slice(0,11);
+/* Normaliza telefone BR: tira +55/0055, zero de interurbano e código de operadora (0 + 2 dígitos);
+   celular antigo com 8 dígitos (começa com 6-9) ganha o 9 na frente. Resultado: DDD + número. */
+function normTel(v){ let d=digits(v).replace(/^0+/,'');
+  if(d.length===12||d.length===13) d=d.slice(2); // +55 ou código de operadora na frente
+  if(d.length===10 && /[6-9]/.test(d[2])) d=d.slice(0,2)+'9'+d.slice(2);
+  return d; }
+function maskTel(v){ let d=digits(v).replace(/^0+/,''); if(d.length===12||d.length===13) d=d.slice(2); d=d.slice(0,11);
   if(d.length<=2) return d; if(d.length<=6) return `(${d.slice(0,2)}) ${d.slice(2)}`;
   if(d.length<=10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
   return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`; }
@@ -439,7 +445,7 @@ function coletar(){
 function validar(o, canal, alvo){
   const bad=[]; const mark=(s,c)=>{ if(c){ $(s).classList.add('invalid'); bad.push(s);} };
   mark('#nome', !o.nome);
-  ['telefone','telefone2','telefone3'].forEach((k,i)=>{ const d=digits(o[k]); const ok=d.length===10||d.length===11;
+  ['telefone','telefone2','telefone3'].forEach((k,i)=>{ const d=digits(o[k]); const n=normTel(o[k]); const ok=n.length===11||(n.length===10&&/[2-5]/.test(n[2]));
     mark('#'+k, (canal==='wa' && i===alvo) ? !ok : (d && !ok)); });
   mark('#cpf', o.cpf && !cpfValido(o.cpf));
   mark('#email', canal==='email' ? !/^\S+@\S+\.\S+$/.test(o.email) : (o.email && !/^\S+@\S+\.\S+$/.test(o.email)));
@@ -517,7 +523,7 @@ async function finalizar(canal, alvo=0){
   const gravar = repetido ? ()=>toast(`Orçamento Nº ${numero} reenviado`) : ()=>salvarNaPlanilha(reg);
 
   const c=store.get('cfg',{});
-  let tel=digits(o[['telefone','telefone2','telefone3'][alvo]]); if(tel.length<=11) tel='55'+tel;
+  const tel='55'+normTel(o[['telefone','telefone2','telefone3'][alvo]]);
   const waUrl=`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
   const assunto=`Orçamento Nº ${numero}${c.nome?' - '+c.nome:''} - ${o.placa}`;
   const textoEmail=texto.replace(/\*/g,'');
