@@ -148,6 +148,10 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
 .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
 .step.done .n{background:var(--accent);border-color:var(--accent);color:#fff}
 .step .btn{flex:1}
+.step.next .btn{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,26,.55)}50%{box-shadow:0 0 0 10px rgba(255,122,26,0)}}
+.ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:700;margin:14px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 @media (max-width:360px){ .bar{grid-template-columns:1fr 1fr} .bar .tot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline} }
 </style>
 </head>
@@ -229,7 +233,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
     </div>
     <input type="file" id="inCamera" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="inGaleria" accept="image/*" multiple class="hidden">
-    <p class="hint">As fotos seguem junto com o orçamento no WhatsApp e no e-mail.</p>
+    <p class="hint">Ao enviar, as fotos vão junto no WhatsApp e no e-mail (no WhatsApp, em um segundo toque).</p>
   </div>
 
   <div class="card">
@@ -322,7 +326,10 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
     <p id="mTexto"></p>
     <div class="step" id="st1"><span class="n">1</span><button class="btn wa" type="button" id="mPasso1"></button></div>
     <div class="step" id="st2"><span class="n">2</span><button class="btn pri" type="button" id="mPasso2"></button></div>
-    <button class="btn sec" type="button" id="mFechar" style="margin-top:6px">Concluir</button>
+    <div id="mJuntoBox"><div class="ou">ou</div>
+      <button class="btn sec" type="button" id="mJunto"></button>
+      <p class="hint" id="mJuntoHint"></p></div>
+    <button class="btn sec" type="button" id="mFechar" style="margin-top:10px">Concluir</button>
   </div>
 </div>
 
@@ -535,24 +542,31 @@ async function finalizar(canal, alvo=0){
     gravar(); return;
   }
   gravar();
-  abrirModal({canal, numero, lista, files:arquivosFotos(lista, numero, o.placa), waUrl, mailUrl, assunto, textoEmail, email:o.email});
+  abrirModal({canal, numero, lista, texto, files:arquivosFotos(lista, numero, o.placa), waUrl, mailUrl, assunto, textoEmail, email:o.email});
 }
 
 /* ---------- Janela de envio com fotos ---------- */
 function abrirModal(m){
   const n=m.lista.length, nf=`${n} foto${n>1?'s':''}`, share=podeCompartilhar(m.files);
   const b1=$('#mPasso1'), b2=$('#mPasso2'); $('#st1').classList.remove('done'); $('#st2').classList.remove('done'); $('#st2').classList.remove('hidden');
-  const feito=s=>$(s).classList.add('done');
+  const feito=s=>{ $(s).classList.add('done'); $(s).classList.remove('next'); };
+  $('#mJuntoBox').classList.add('hidden'); $('#st2').classList.remove('next');
   async function compartilhar(extra){ try{ await navigator.share({files:m.files, ...extra}); return true; }catch(e){ if(e && e.name!=='AbortError') toast('Não consegui abrir o compartilhamento'); return false; } }
   $('#mTitulo').textContent=`Orçamento Nº ${m.numero}`;
   if(m.canal==='wa'){
     $('#mTexto').textContent = share
-      ? `Primeiro abra a conversa com o orçamento. Depois volte aqui e toque em enviar as fotos: escolha o WhatsApp e a conversa do cliente, que vai estar no topo.`
+      ? `O WhatsApp não deixa site nenhum anexar foto direto num número. Por isso são 2 toques: 1) abra a conversa e envie o texto; 2) volte aqui e envie as fotos, escolhendo o WhatsApp e a conversa do cliente, que vai estar em primeiro na lista.`
       : `Primeiro abra a conversa com o orçamento. Depois volte aqui para salvar as fotos no celular e anexá-las na conversa.`;
     b1.className='btn wa'; b1.textContent='Abrir conversa no WhatsApp';
-    b1.onclick=()=>{ window.open(m.waUrl,'_blank'); feito('#st1'); };
-    b2.textContent= share ? `Enviar as ${nf}` : `Salvar as ${nf} no celular`;
+    b1.onclick=()=>{ window.open(m.waUrl,'_blank'); feito('#st1'); $('#st2').classList.add('next'); };
+    b2.textContent= share ? `Enviar as ${nf} no WhatsApp` : `Salvar as ${nf} no celular`;
     b2.onclick=async()=>{ if(share){ if(await compartilhar({})) feito('#st2'); } else { baixarArquivos(m.files); feito('#st2'); } };
+    if(share){
+      $('#mJuntoBox').classList.remove('hidden');
+      $('#mJunto').innerHTML=`Enviar texto + ${nf} de uma vez`;
+      $('#mJuntoHint').textContent='Abre o compartilhar: escolha o WhatsApp e o contato. Use quando o cliente já está salvo ou já conversou com você.';
+      $('#mJunto').onclick=async()=>{ if(await compartilhar({text:m.texto})){ feito('#st1'); feito('#st2'); } };
+    }
   } else {
     if(share){
       $('#mTexto').textContent=`O e-mail do cliente (${m.email}) foi copiado. Toque no botão, escolha o seu app de e-mail e cole o endereço no campo "Para". O orçamento e as fotos já vão junto.`;
@@ -570,7 +584,10 @@ function abrirModal(m){
   }
   $('#modal').classList.remove('hidden');
 }
-$('#mFechar').addEventListener('click',()=>{ $('#modal').classList.add('hidden'); });
+$('#mFechar').addEventListener('click',()=>{
+  const pend=!$('#st2').classList.contains('hidden') && !$('#st2').classList.contains('done');
+  if(pend && !confirm('As fotos ainda não foram enviadas. Fechar mesmo assim?')) return;
+  $('#modal').classList.add('hidden'); });
 $('#enviarWa').addEventListener('click',()=>finalizar('wa',0));
 $$('[data-wa]').forEach(b=>b.addEventListener('click',()=>finalizar('wa',+b.dataset.wa)));
 $('#enviarEmail').addEventListener('click',()=>finalizar('email'));
