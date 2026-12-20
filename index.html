@@ -233,7 +233,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
     </div>
     <input type="file" id="inCamera" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="inGaleria" accept="image/*" multiple class="hidden">
-    <p class="hint">Ao enviar, as fotos vão junto no WhatsApp e no e-mail (no WhatsApp, em um segundo toque).</p>
+    <p class="hint">Ao enviar, o app monta um PDF com o orçamento e as fotos e manda tudo junto no WhatsApp ou no e-mail.</p>
   </div>
 
   <div class="card">
@@ -329,10 +329,12 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
     <div id="mJuntoBox"><div class="ou">ou</div>
       <button class="btn sec" type="button" id="mJunto"></button>
       <p class="hint" id="mJuntoHint"></p></div>
-    <button class="btn sec" type="button" id="mFechar" style="margin-top:10px">Concluir</button>
+    <button class="btn sec" type="button" id="mVer" style="margin-top:10px">Ver o PDF</button>
+    <button class="btn sec" type="button" id="mFechar">Concluir</button>
   </div>
 </div>
 
+<script src="jspdf.umd.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -511,6 +513,89 @@ async function salvarNaPlanilha(reg){
   toast(ok?`Orçamento ${reg.numero} salvo e enviado para a planilha`:`Orçamento ${reg.numero} salvo. Planilha pendente (sem internet?)`);
 }
 
+/* ---------- PDF do orçamento (gerado no próprio celular) ---------- */
+function blobParaImg(b){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>res({url:r.result,w:im.naturalWidth,h:im.naturalHeight}); im.onerror=()=>res(null); im.src=r.result; }; r.onerror=()=>res(null); r.readAsDataURL(b); }); }
+async function gerarPDF(o, numero, dataStr, lista){
+  if(!window.jspdf) throw new Error('Biblioteca de PDF não carregou');
+  const { jsPDF } = window.jspdf; const c=store.get('cfg',{});
+  const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  const W=210, H=297, M=14, CW=W-2*M; let y=0;
+  const LAR=[242,107,15], ESC=[20,24,30], CIN=[95,104,120], LIN=[223,228,235], CLARO=[246,248,251];
+  const fill=a=>doc.setFillColor(a[0],a[1],a[2]), cor=a=>doc.setTextColor(a[0],a[1],a[2]), draw=a=>doc.setDrawColor(a[0],a[1],a[2]);
+  const font=(st,sz)=>{ doc.setFont('helvetica',st); doc.setFontSize(sz); };
+  const rodape=()=>{ font('normal',8); cor(CIN); draw(LIN); doc.setLineWidth(.2); doc.line(M,H-12,W-M,H-12);
+    doc.text([c.nome,c.tel,c.end].filter(Boolean).join('  |  ')||'Orçamento', M, H-7); };
+  const novaPagina=()=>{ rodape(); doc.addPage(); y=M; };
+  const espaco=h=>{ if(y+h>H-16) novaPagina(); };
+  const titulo=t=>{ espaco(12); font('bold',10); cor(LAR); doc.text(t.toUpperCase(), M, y+4); draw(LAR); doc.setLineWidth(.5); doc.line(M,y+6,M+CW,y+6); y+=10; };
+
+  // Cabeçalho
+  fill(ESC); doc.rect(0,0,W,34,'F'); fill(LAR); doc.rect(0,34,W,1.4,'F');
+  font('bold',17); cor([255,255,255]); doc.text(c.nome||'Orçamento', M, 15);
+  font('normal',9); cor([170,180,195]); const cont=[c.tel,c.end].filter(Boolean).join('  |  '); if(cont) doc.text(doc.splitTextToSize(cont, 110), M, 22);
+  font('bold',9); cor(LAR); doc.text('ORÇAMENTO', W-M, 12, {align:'right'});
+  font('bold',18); cor([255,255,255]); doc.text('Nº '+numero, W-M, 21, {align:'right'});
+  font('normal',9); cor([170,180,195]); doc.text(dataStr, W-M, 28, {align:'right'});
+  y=44;
+
+  // Cliente e veículo (duas colunas)
+  const col=(x,w,tit,linhas)=>{ let yy=y; font('bold',10); cor(LAR); doc.text(tit.toUpperCase(), x, yy+4); draw(LAR); doc.setLineWidth(.5); doc.line(x,yy+6,x+w,yy+6); yy+=11;
+    linhas.filter(l=>l[1]).forEach(([k,v])=>{ font('normal',8); cor(CIN); doc.text(k, x, yy); font('bold',10.5); cor(ESC); const t=doc.splitTextToSize(String(v), w); doc.text(t, x, yy+4.5); yy+=4.5+t.length*4.6+1.5; }); return yy; };
+  const tels=[o.telefone,o.telefone2,o.telefone3].filter(Boolean).join('  /  ');
+  const y1=col(M, CW/2-5, 'Cliente', [['Nome',o.nome],['Telefone',tels],['CPF',o.cpf],['E-mail',o.email]]);
+  const y2=col(M+CW/2+5, CW/2-5, 'Veículo', [['Veículo',[o.marca,o.modelo].filter(Boolean).join(' ')],['Placa',o.placa],['Tipo de orçamento',o.tipo]]);
+  y=Math.max(y1,y2)+2;
+
+  if(o.descricao){ titulo('Serviço / avaria'); font('normal',10); cor(ESC); doc.splitTextToSize(o.descricao, CW).forEach(l=>{ espaco(5); doc.text(l, M, y+3.5); y+=5; }); y+=3; }
+
+  // Itens
+  titulo('Itens');
+  const X={n:M+2, d:M+10, q:M+118, u:M+150, t:M+CW-2};
+  const cab=()=>{ fill(CLARO); doc.rect(M,y,CW,8,'F'); font('bold',8.5); cor(CIN);
+    doc.text('#',X.n,y+5.3); doc.text('DESCRIÇÃO',X.d,y+5.3); doc.text('QTD',X.q,y+5.3,{align:'center'}); doc.text('VALOR UNIT.',X.u,y+5.3,{align:'center'}); doc.text('TOTAL',X.t,y+5.3,{align:'right'}); y+=8; };
+  cab();
+  o.itens.forEach((it,i)=>{ font('normal',10); const ds=doc.splitTextToSize(it.desc||'Item', 98); const h=Math.max(8, ds.length*4.6+3.6);
+    if(y+h>H-16){ novaPagina(); cab(); }
+    cor(CIN); doc.text(String(i+1), X.n, y+5.4); cor(ESC); doc.text(ds, X.d, y+5.4);
+    doc.text(String(it.qtd).replace('.',','), X.q, y+5.4, {align:'center'}); doc.text(brl(it.val), X.u, y+5.4, {align:'center'});
+    font('bold',10); doc.text(brl(it.qtd*it.val), X.t, y+5.4, {align:'right'});
+    y+=h; draw(LIN); doc.setLineWidth(.2); doc.line(M,y,M+CW,y); });
+  y+=4;
+
+  // Totais
+  espaco(o.desconto?30:18); const tx=M+CW-80;
+  if(o.desconto){ font('normal',10); cor(CIN); doc.text('Subtotal', tx, y+4); doc.text(brl(o.subtotal), M+CW, y+4, {align:'right'}); y+=6;
+    doc.text('Desconto', tx, y+4); doc.text('- '+brl(o.desconto), M+CW, y+4, {align:'right'}); y+=7; }
+  fill(LAR); doc.roundedRect(tx-4, y, 84, 12, 2, 2, 'F'); font('bold',10); cor([255,255,255]); doc.text('TOTAL', tx, y+7.8);
+  font('bold',14); doc.text(brl(o.total), M+CW-2, y+8.2, {align:'right'}); y+=18;
+
+  // Condições
+  const cond=[['Prazo de execução',o.prazo],['Forma de pagamento',o.pagamento],['Validade do orçamento',c.validade?c.validade+' dias':''],['Observações',o.obs]].filter(l=>l[1]);
+  if(cond.length){ titulo('Condições'); cond.forEach(([k,v])=>{ const t=doc.splitTextToSize(String(v), CW-52); espaco(t.length*4.8+2); font('bold',9.5); cor(CIN); doc.text(k, M, y+3.5); font('normal',10); cor(ESC); doc.text(t, M+52, y+3.5); y+=t.length*4.8+2; }); y+=3; }
+  if(c.rodape){ espaco(10); font('italic',10); cor(CIN); const t=doc.splitTextToSize(c.rodape, CW); doc.text(t, M, y+4); y+=t.length*5+4; }
+
+  // Fotos (2 por linha)
+  if(lista.length){
+    espaco(100); titulo(`Fotos do serviço (${lista.length})`);
+    const gap=6, cw=(CW-gap)/2, maxH=80; let colN=0, alturaLinha=0;
+    for(let i=0;i<lista.length;i++){
+      const im=await blobParaImg(lista[i]); if(!im) continue;
+      let w=cw, h=cw*im.h/im.w; if(h>maxH){ h=maxH; w=maxH*im.w/im.h; }
+      if(colN===0){ espaco(maxH+8); alturaLinha=0; }
+      const x=M+colN*(cw+gap)+(cw-w)/2;
+      fill(CLARO); doc.rect(M+colN*(cw+gap), y, cw, maxH, 'F');
+      doc.addImage(im.url, /^data:image\/png/.test(im.url)?'PNG':'JPEG', x, y+(maxH-h)/2, w, h, undefined, 'FAST');
+      font('normal',8); cor(CIN); doc.text('Foto '+(i+1), M+colN*(cw+gap), y+maxH+4);
+      alturaLinha=maxH+8; colN++; if(colN===2){ colN=0; y+=alturaLinha; }
+    }
+    if(colN) y+=alturaLinha;
+  }
+  rodape();
+  const n=doc.getNumberOfPages(); for(let p=1;p<=n;p++){ doc.setPage(p); font('normal',8); cor(CIN); doc.text(`Página ${p} de ${n}`, W-M, H-7, {align:'right'}); }
+  const nome=`Orcamento-${numero}-${(o.placa||'').replace(/[^A-Z0-9]/gi,'')}.pdf`;
+  return new File([doc.output('blob')], nome, {type:'application/pdf'});
+}
+
 /* ---------- Envio ---------- */
 function assinatura(o){ const x={...o}; delete x.telefone; delete x.telefone2; delete x.telefone3; return JSON.stringify(x); }
 async function finalizar(canal, alvo=0){
@@ -531,62 +616,68 @@ async function finalizar(canal, alvo=0){
 
   const c=store.get('cfg',{});
   const tel='55'+normTel(o[['telefone','telefone2','telefone3'][alvo]]);
-  const waUrl=`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+  const dataCurta=data.split(',')[0].trim();
+  const veic=[o.marca,o.modelo].filter(Boolean).join(' ');
+  const primeiro=(o.nome||'').split(' ')[0];
+  const resumo=`Olá${primeiro?' '+primeiro:''}! Segue o orçamento Nº ${numero}${c.nome?' da '+c.nome:''} para o ${veic} placa ${o.placa}.\nTotal: ${brl(o.total)}\n\nTodos os detalhes${lista.length?' e as fotos':''} estão no PDF.`;
+  const waUrl=`https://wa.me/${tel}?text=${encodeURIComponent(resumo+' Envio em seguida.')}`;
   const assunto=`Orçamento Nº ${numero}${c.nome?' - '+c.nome:''} - ${o.placa}`;
-  const textoEmail=texto.replace(/\*/g,'');
-  const mailUrl=`mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(textoEmail)}`;
-
-  if(!lista.length){
-    // Sem fotos: abre direto (antes de qualquer espera, senão o celular bloqueia)
-    if(canal==='wa') window.open(waUrl,'_blank'); else window.location.href=mailUrl;
-    gravar(); return;
-  }
+  const corpoEmail=resumo+(c.rodape?'\n\n'+c.rodape:'')+(c.nome?'\n'+c.nome:'');
+  const mailUrl=`mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoEmail+'\n\n(O PDF do orçamento foi baixado no celular: anexe-o a este e-mail.)')}`;
   gravar();
-  abrirModal({canal, numero, lista, texto, files:arquivosFotos(lista, numero, o.placa), waUrl, mailUrl, assunto, textoEmail, email:o.email});
+  toast('Gerando o PDF...');
+  let pdf=null;
+  try{ pdf=await gerarPDF(o, numero, dataCurta, lista); }catch(e){ console.error(e); }
+  if(!pdf){ toast('Não consegui gerar o PDF. Enviando só o texto.'); if(canal==='wa') window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`,'_blank'); else window.location.href=mailUrl; return; }
+  abrirModal({canal, numero, pdf, resumo, waUrl, mailUrl, assunto, corpoEmail, email:o.email, nFotos:lista.length});
 }
 
-/* ---------- Janela de envio com fotos ---------- */
+/* ---------- Janela de envio do PDF ---------- */
 function abrirModal(m){
-  const n=m.lista.length, nf=`${n} foto${n>1?'s':''}`, share=podeCompartilhar(m.files);
-  const b1=$('#mPasso1'), b2=$('#mPasso2'); $('#st1').classList.remove('done'); $('#st2').classList.remove('done'); $('#st2').classList.remove('hidden');
+  const files=[m.pdf], share=podeCompartilhar(files);
+  const extra=m.nFotos?` com ${m.nFotos} foto${m.nFotos>1?'s':''}`:'';
+  const b1=$('#mPasso1'), b2=$('#mPasso2');
+  ['#st1','#st2'].forEach(s=>$(s).classList.remove('done','next','hidden'));
   const feito=s=>{ $(s).classList.add('done'); $(s).classList.remove('next'); };
-  $('#mJuntoBox').classList.add('hidden'); $('#st2').classList.remove('next');
-  async function compartilhar(extra){ try{ await navigator.share({files:m.files, ...extra}); return true; }catch(e){ if(e && e.name!=='AbortError') toast('Não consegui abrir o compartilhamento'); return false; } }
-  $('#mTitulo').textContent=`Orçamento Nº ${m.numero}`;
+  $('#mJuntoBox').classList.add('hidden');
+  async function compartilhar(dados){ try{ await navigator.share({files, ...dados}); return true; }catch(e){ if(e && e.name!=='AbortError') toast('Não consegui abrir o compartilhamento'); return false; } }
+  $('#mTitulo').textContent=`PDF do orçamento Nº ${m.numero} pronto`;
+  $('#mVer').onclick=()=>{ const u=URL.createObjectURL(m.pdf); const w=window.open(u,'_blank'); if(!w) baixarArquivos(files); };
   if(m.canal==='wa'){
-    $('#mTexto').textContent = share
-      ? `O WhatsApp não deixa site nenhum anexar foto direto num número. Por isso são 2 toques: 1) abra a conversa e envie o texto; 2) volte aqui e envie as fotos, escolhendo o WhatsApp e a conversa do cliente, que vai estar em primeiro na lista.`
-      : `Primeiro abra a conversa com o orçamento. Depois volte aqui para salvar as fotos no celular e anexá-las na conversa.`;
-    b1.className='btn wa'; b1.textContent='Abrir conversa no WhatsApp';
-    b1.onclick=()=>{ window.open(m.waUrl,'_blank'); feito('#st1'); $('#st2').classList.add('next'); };
-    b2.textContent= share ? `Enviar as ${nf} no WhatsApp` : `Salvar as ${nf} no celular`;
-    b2.onclick=async()=>{ if(share){ if(await compartilhar({})) feito('#st2'); } else { baixarArquivos(m.files); feito('#st2'); } };
     if(share){
+      $('#mTexto').textContent=`O orçamento completo${extra} vai num PDF só. Toque em "Enviar PDF no WhatsApp", escolha o WhatsApp e o contato do cliente.`;
+      b1.className='btn wa'; b1.innerHTML=`Enviar PDF no WhatsApp`;
+      b1.onclick=async()=>{ if(await compartilhar({text:m.resumo})) feito('#st1'); };
+      $('#st2').classList.add('hidden');
       $('#mJuntoBox').classList.remove('hidden');
-      $('#mJunto').innerHTML=`Enviar texto + ${nf} de uma vez`;
-      $('#mJuntoHint').textContent='Abre o compartilhar: escolha o WhatsApp e o contato. Use quando o cliente já está salvo ou já conversou com você.';
-      $('#mJunto').onclick=async()=>{ if(await compartilhar({text:m.texto})){ feito('#st1'); feito('#st2'); } };
+      $('#mJuntoHint').textContent='Número não está salvo no seu WhatsApp? Toque aqui primeiro para abrir a conversa com ele. Depois volte e toque em "Enviar PDF no WhatsApp": a conversa do cliente vai estar em primeiro na lista.';
+      $('#mJunto').textContent='Cliente novo: abrir a conversa primeiro';
+      $('#mJunto').onclick=()=>{ window.open(m.waUrl,'_blank'); $('#st1').classList.add('next'); };
+    } else {
+      $('#mTexto').textContent=`Este navegador não consegue mandar arquivo direto para o WhatsApp. Abra a conversa, depois baixe o PDF e anexe na conversa.`;
+      b1.className='btn wa'; b1.textContent='Abrir conversa no WhatsApp';
+      b1.onclick=()=>{ window.open(m.waUrl,'_blank'); feito('#st1'); $('#st2').classList.add('next'); };
+      b2.textContent='Baixar o PDF'; b2.onclick=()=>{ baixarArquivos(files); feito('#st2'); };
     }
   } else {
     if(share){
-      $('#mTexto').textContent=`O e-mail do cliente (${m.email}) foi copiado. Toque no botão, escolha o seu app de e-mail e cole o endereço no campo "Para". O orçamento e as fotos já vão junto.`;
-      b1.className='btn pri'; b1.textContent=`Enviar e-mail com ${nf}`;
-      b1.onclick=async()=>{ try{ navigator.clipboard && navigator.clipboard.writeText(m.email); }catch(e){} if(await compartilhar({title:m.assunto, text:m.textoEmail})) feito('#st1'); };
+      $('#mTexto').textContent=`O orçamento completo${extra} vai em PDF anexado. O e-mail do cliente (${m.email}) já foi copiado: escolha seu app de e-mail e cole no campo "Para".`;
+      b1.className='btn pri'; b1.textContent='Enviar PDF por e-mail';
+      b1.onclick=async()=>{ try{ navigator.clipboard && navigator.clipboard.writeText(m.email).catch(()=>{}); }catch(e){} if(await compartilhar({title:m.assunto, text:m.corpoEmail})) feito('#st1'); };
       $('#st2').classList.add('hidden');
       try{ navigator.clipboard && navigator.clipboard.writeText(m.email).catch(()=>{}); }catch(e){}
     } else {
-      $('#mTexto').textContent=`Abra o e-mail já preenchido. Depois volte aqui, salve as fotos no celular e anexe-as no e-mail.`;
-      b1.className='btn pri'; b1.textContent='Abrir e-mail com o orçamento';
-      b1.onclick=()=>{ window.location.href=m.mailUrl; feito('#st1'); };
-      b2.textContent=`Salvar as ${nf} no celular`;
-      b2.onclick=()=>{ baixarArquivos(m.files); feito('#st2'); };
+      $('#mTexto').textContent=`Baixe o PDF e depois abra o e-mail já preenchido para anexá-lo.`;
+      b1.className='btn pri'; b1.textContent='Baixar o PDF'; b1.onclick=()=>{ baixarArquivos(files); feito('#st1'); $('#st2').classList.add('next'); };
+      b2.textContent='Abrir o e-mail'; b2.onclick=()=>{ window.location.href=m.mailUrl; feito('#st2'); };
     }
   }
+  $('#toast').classList.remove('show');
   $('#modal').classList.remove('hidden');
 }
 $('#mFechar').addEventListener('click',()=>{
-  const pend=!$('#st2').classList.contains('hidden') && !$('#st2').classList.contains('done');
-  if(pend && !confirm('As fotos ainda não foram enviadas. Fechar mesmo assim?')) return;
+  const pend=!$('#st1').classList.contains('done') && !$('#st2').classList.contains('done');
+  if(pend && !confirm('O PDF ainda não foi enviado. Fechar mesmo assim?')) return;
   $('#modal').classList.add('hidden'); });
 $('#enviarWa').addEventListener('click',()=>finalizar('wa',0));
 $$('[data-wa]').forEach(b=>b.addEventListener('click',()=>finalizar('wa',+b.dataset.wa)));
