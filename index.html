@@ -300,7 +300,7 @@ pre.preview{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;back
     <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>Planilha (Google Sheets)</h2>
     <label for="cfgUrl">Endereço de envio da planilha</label>
     <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec">
-    <p class="hint">Cole aqui o link gerado na planilha (instruções no arquivo de configuração). Sem esse link, os orçamentos ficam salvos só neste celular e podem ser baixados em CSV no Histórico.</p>
+    <p class="hint">Cole aqui o link gerado na planilha (instruções no arquivo planilha-apps-script.gs). Com ele ligado: cada orçamento vai para a planilha, o PDF fica guardado no seu Google Drive, o WhatsApp abre direto com o PDF num clique só e o e-mail com o PDF sai sozinho pelo seu Gmail. Sem o link, tudo fica salvo só neste celular.</p>
     <button class="btn sec" id="testarUrl" type="button" style="margin-top:10px">Testar envio</button>
   </div>
   <button class="btn pri" id="salvarCfg" type="button">Salvar configurações</button>
@@ -629,7 +629,43 @@ async function finalizar(canal, alvo=0){
   let pdf=null;
   try{ pdf=await gerarPDF(o, numero, dataCurta, lista); }catch(e){ console.error(e); }
   if(!pdf){ toast('Não consegui gerar o PDF. Enviando só o texto.'); if(canal==='wa') window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`,'_blank'); else window.location.href=mailUrl; return; }
-  abrirModal({canal, numero, pdf, resumo, waUrl, mailUrl, assunto, corpoEmail, email:o.email, nFotos:lista.length});
+  // Com o link da planilha: o PDF vai para o Google Drive (link para o WhatsApp) e, se tiver e-mail, sai sozinho pelo Gmail.
+  if(c.url){
+    const u0=store.get('ultimo',{})||{};
+    let link=repetido?u0.pdfUrl:'', emailOk=repetido?!!u0.emailOk:false;
+    const mandarEmail=!!o.email && !emailOk;
+    if(!link || mandarEmail){
+      toast(mandarEmail?'Enviando o PDF (e o e-mail)...':'Preparando o PDF...');
+      const r=await enviarPdfServidor(c.url,{acao:'pdf', nome:pdf.name, pdf:await paraBase64(pdf), email:mandarEmail?o.email:'', assunto, corpo:corpoEmail, oficina:c.nome||''});
+      if(r && r.url){ link=r.url; emailOk=emailOk||!!r.email; store.set('ultimo',{...(store.get('ultimo',{})||{}), pdfUrl:link, emailOk});
+        if(mandarEmail && r.email) toast(`PDF enviado por e-mail para ${o.email}`);
+        else if(mandarEmail) toast('O e-mail não saiu'+(r.erro?': '+r.erro:''));
+      }
+    }
+    if(link && canal==='wa'){
+      const msg=`${resumo}\n\n📄 Orçamento em PDF:\n${link}`;
+      abrirWhats(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`); return;
+    }
+    if(link && canal==='email' && emailOk){ toast(`Orçamento Nº ${numero} enviado por e-mail para ${o.email}`); return; }
+  }
+  abrirModal({canal, numero, pdf, resumo, waUrl, mailUrl, assunto, corpoEmail, email:o.email, nFotos:lista.length, semLink:!c.url});
+}
+function paraBase64(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+async function enviarPdfServidor(url, dados){
+  try{ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),45000);
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),signal:ctl.signal});
+    clearTimeout(t); return await r.json(); }
+  catch(e){ console.error(e); return null; }
+}
+function abrirWhats(u){
+  // Tenta abrir direto; se o celular bloquear, mostra um botão para abrir.
+  let w=null; try{ w=window.open(u,'_blank'); }catch(e){}
+  if(!w){ location.href=u; }
+  setTimeout(()=>{ if(document.visibilityState==='visible' && !document.hidden){
+    $('#mTitulo').textContent='Abrir o WhatsApp'; $('#mTexto').textContent='O link do PDF já está na mensagem. Toque para abrir a conversa com o cliente.';
+    ['#st2','#mJuntoBox','#mVer'].forEach(s=>$(s).classList.add('hidden')); $('#st1').classList.remove('hidden','done','next');
+    const b=$('#mPasso1'); b.className='btn wa'; b.textContent='Abrir WhatsApp'; b.onclick=()=>{ window.open(u,'_blank')||(location.href=u); $('#st1').classList.add('done'); };
+    $('#modal').classList.remove('hidden'); } }, 2500);
 }
 
 /* ---------- Janela de envio do PDF ---------- */
@@ -637,7 +673,7 @@ function abrirModal(m){
   const files=[m.pdf], share=podeCompartilhar(files);
   const extra=m.nFotos?` com ${m.nFotos} foto${m.nFotos>1?'s':''}`:'';
   const b1=$('#mPasso1'), b2=$('#mPasso2');
-  ['#st1','#st2'].forEach(s=>$(s).classList.remove('done','next','hidden'));
+  ['#st1','#st2','#mVer'].forEach(s=>$(s).classList.remove('done','next','hidden'));
   const feito=s=>{ $(s).classList.add('done'); $(s).classList.remove('next'); };
   $('#mJuntoBox').classList.add('hidden');
   async function compartilhar(dados){ try{ await navigator.share({files, ...dados}); return true; }catch(e){ if(e && e.name!=='AbortError') toast('Não consegui abrir o compartilhamento'); return false; } }
@@ -672,6 +708,7 @@ function abrirModal(m){
       b2.textContent='Abrir o e-mail'; b2.onclick=()=>{ window.location.href=m.mailUrl; feito('#st2'); };
     }
   }
+  if(m.semLink) $('#mTexto').textContent+=' Dica: ligando a planilha em Ajustes, o WhatsApp abre direto com o PDF num clique só e o e-mail sai sozinho.';
   $('#toast').classList.remove('show');
   $('#modal').classList.remove('hidden');
 }
