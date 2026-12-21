@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1014">
+<title>Ligar planilha, PDF e e-mail</title>
+<style>
+:root{--bg:#0d1014;--card:#171c23;--text:#eef1f5;--muted:#8b96a5;--line:#262e39;--pri:#ff7a1a;--ok:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:4px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 16px}
+.passo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.passo h2{display:flex;gap:10px;align-items:center;font-size:17px;margin:0 0 8px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.passo p,.passo li{color:#c9d1dc;margin:6px 0}
+.passo ol{padding-left:20px;margin:6px 0}
+b{color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;font:700 17px system-ui,sans-serif;text-decoration:none;margin-top:10px;cursor:pointer}
+.pri{background:linear-gradient(135deg,var(--pri),#ff5a00);color:#fff}
+.ok{background:linear-gradient(135deg,var(--ok),#16a34a);color:#fff}
+.sec{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+textarea{width:100%;height:90px;margin-top:10px;background:#0b0e12;color:#9aa6b5;border:1px solid var(--line);border-radius:10px;font:12px ui-monospace,monospace;padding:8px}
+.dica{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;background:#262e39;border-radius:6px;padding:1px 7px;font-weight:700;color:#fff;font-size:14px}
+#aviso{min-height:22px;font-weight:700;color:var(--ok);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ligar planilha, PDF e e-mail</h1>
+  <p class="sub">Feito uma vez só, dá para fazer pelo celular (uns 5 minutos). Depois disso: o WhatsApp abre direto com o PDF num clique e o e-mail sai sozinho.</p>
+
+  <div class="passo">
+    <h2><span class="n">1</span>Copiar o código</h2>
+    <button class="btn pri" id="copiar" type="button">Copiar código</button>
+    <div id="aviso"></div>
+    <textarea id="codigo" readonly>Carregando...</textarea>
+  </div>
+
+  <div class="passo">
+    <h2><span class="n">2</span>Abrir o Google Apps Script</h2>
+    <p>No Chrome, toque nos <b>3 pontinhos ⋮</b> e marque <b>"Site para computador"</b> (no celular o editor só funciona assim).</p>
+    <a class="btn sec" href="https://script.google.com/create" target="_blank" rel="noopener">Abrir script.google.com (projeto novo)</a>
+    <p class="dica">Se pedir, entre com a sua conta Google (a mesma do Gmail que vai mandar os e-mails).</p>
+  </div>
+
+  <div class="passo">
+    <h2><span class="n">3</span>Colar e salvar</h2>
+    <ol>
+      <li>Toque dentro do texto que já vem lá (<span class="tag">function myFunction</span>), segure e escolha <b>Selecionar tudo</b>.</li>
+      <li>Segure de novo e escolha <b>Colar</b>.</li>
+      <li>Toque no ícone de <b>disquete (Salvar)</b> lá em cima.</li>
+    </ol>
+  </div>
+
+  <div class="passo">
+    <h2><span class="n">4</span>Publicar</h2>
+    <ol>
+      <li>Toque em <b>Implantar</b> (botão azul, canto de cima) → <b>Nova implantação</b>.</li>
+      <li>Na engrenagem ⚙ ao lado de "Selecionar tipo", escolha <b>App da Web</b>.</li>
+      <li>Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>. Toque em <b>Implantar</b>.</li>
+      <li>Toque em <b>Autorizar acesso</b> e escolha sua conta.</li>
+      <li>Se aparecer "O Google não verificou este app": toque em <b>Avançado</b> → <b>Acessar … (não seguro)</b> → <b>Permitir</b>. É normal: o app é seu e só você usa.</li>
+    </ol>
+  </div>
+
+  <div class="passo">
+    <h2><span class="n">5</span>Colar o link no app</h2>
+    <ol>
+      <li>Copie o <b>URL do app da Web</b> (termina em <span class="tag">/exec</span>).</li>
+      <li>Abra o app de orçamentos → <b>Ajustes</b> → <b>Planilha</b> → cole o link → <b>Salvar configurações</b>.</li>
+      <li>Toque em <b>Testar envio</b>. Pronto!</li>
+    </ol>
+    <a class="btn ok" href="./">Abrir o app de orçamentos</a>
+    <p class="dica">A planilha "Orçamentos Lanternagem" e a pasta "Orçamentos PDF" aparecem sozinhas no seu Google Drive no primeiro envio.</p>
+  </div>
+</main>
+<script>
+const ta=document.getElementById('codigo'), av=document.getElementById('aviso');
+fetch('planilha-apps-script.gs',{cache:'no-store'}).then(r=>r.text()).then(t=>{ ta.value=t; }).catch(()=>{ ta.value='Não consegui carregar o código. Verifique a internet e recarregue a página.'; });
+document.getElementById('copiar').addEventListener('click', async()=>{
+  let ok=false;
+  try{ await navigator.clipboard.writeText(ta.value); ok=true; }catch(e){}
+  if(!ok){ ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); try{ ok=document.execCommand('copy'); }catch(e){} }
+  av.textContent = ok ? '✓ Código copiado! Agora vá para o passo 2.' : 'Não copiou sozinho: segure no texto abaixo, Selecionar tudo, Copiar.';
+});
+</script>
+</body>
+</html>

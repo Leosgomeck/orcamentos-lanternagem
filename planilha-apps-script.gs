@@ -1,5 +1,7 @@
 /**
- * Cole este código na planilha: Extensões > Apps Script (apague o que estiver lá e cole tudo).
+ * Funciona de dois jeitos: colado direto em script.google.com (projeto novo; a planilha
+ * "Orçamentos Lanternagem" é criada sozinha no seu Drive) ou dentro de uma planilha
+ * (Extensões > Apps Script). Apague o que estiver lá e cole tudo.
  *
  * PRIMEIRA VEZ: Implantar > Nova implantação > Tipo "App da Web"
  *   Executar como: Eu  |  Quem pode acessar: Qualquer pessoa
@@ -27,8 +29,8 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Orçamentos')
-          || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Orçamentos');
+    var ss = planilha();
+    var sh = ss.getSheetByName('Orçamentos') || ss.insertSheet('Orçamentos');
     if (sh.getLastRow() === 0) { sh.appendRow(TITULOS); sh.setFrozenRows(1); }
     var row = COLUNAS.map(function (c) {
       var v = d[c] == null ? '' : d[c];
@@ -62,12 +64,26 @@ function enviarPdf(d) {
   return res;
 }
 
+/** Usa a planilha onde o código está; se for projeto avulso, cria (uma vez) "Orçamentos Lanternagem". */
+function planilha() {
+  var ativa = null;
+  try { ativa = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (ativa) return ativa;
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('PLANILHA_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var nova = SpreadsheetApp.create('Orçamentos Lanternagem');
+  props.setProperty('PLANILHA_ID', nova.getId());
+  return nova;
+}
+
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Rode uma vez pelo editor (botão Executar) se quiser autorizar Drive e Gmail antes de usar o app. */
 function autorizar() {
+  planilha();
   DriveApp.getRootFolder();
   MailApp.getRemainingDailyQuota();
 }
